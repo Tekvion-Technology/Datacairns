@@ -7,7 +7,8 @@ export default defineConfig({
   site: 'https://datacairns.com',
   output: 'static',
   trailingSlash: 'ignore',
-  build: { format: 'directory' },
+  // `files` instead of the default `_astro`, so browsers that saved a "not found" there fetch the files afresh.
+  build: { format: 'directory', assets: 'files' },
   // Use case photos uploaded in Strapi are optimized at build time.
   image: { domains: ['stripi.tekvion-me.com'] },
 });
