@@ -29,8 +29,8 @@ export const legalLinks: NavLink[] = [
 /** Links set to '#' have no address yet and stay hidden until they get one. */
 export const hasAddress = (href: string) => href !== '#';
 
-/** Where the "Sign in" button goes. TODO: the address of the Datacairns app. */
-export const signInUrl = '#';
+/** Where the "Log in" button goes: the Datacairns app. */
+export const signInUrl = 'https://datacairns.tekvion-me.com/Account/Login?returnUrl=https%3A%2F%2Fdatacairns.tekvion-me.com%2F';
 /** TODO: the address of the Datacairns LinkedIn page. */
 export const linkedInUrl = '#';
 

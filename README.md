@@ -67,5 +67,5 @@ Keep the project in a short folder path, such as `C:\dev\datacairn-site`. Very l
 ## Still placeholder
 
 - The "Ready for what's next" card image (a grey placeholder box, waiting on a render)
-- LinkedIn, Sign in, Docs, Blog, Events, About, Careers, Trust center, and the homepage developer center and guides links have no address yet. They are set to `'#'` in `src/data/site.ts` and `src/pages/index.astro`, and stay hidden until you replace it
+- LinkedIn, Docs, Blog, Events, About, Careers, Trust center, and the homepage developer center and guides links have no address yet. They are set to `'#'` in `src/data/site.ts` and `src/pages/index.astro`, and stay hidden until you replace it
 - Outcome figures on the public sector, finance and healthcare use case pages are illustrative targets, not measured results
