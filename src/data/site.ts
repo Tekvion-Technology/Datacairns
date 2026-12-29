@@ -10,17 +10,39 @@ export const contact = {
 export interface NavLink {
   label: string;
   href: string;
+  /** Opens a dropdown listing every published use case. */
+  useCases?: boolean;
 }
 
-// Menus are links for now; pages behind '#' are not built yet.
+/** `entity` is the operator named on the legal pages: use the registered company name. */
+export const legal = {
+  entity: 'Datacairns',
+  updated: '29 December 2026',
+};
+
+export const legalLinks: NavLink[] = [
+  { label: 'Privacy Notice', href: '/privacy-notice/' },
+  { label: 'Terms of Use', href: '/terms-of-use/' },
+  { label: 'Cookie Policy', href: '/cookie-policy/' },
+];
+
+/** Links set to '#' have no address yet and stay hidden until they get one. */
+export const hasAddress = (href: string) => href !== '#';
+
+/** Where the "Sign in" button goes. TODO: the address of the Datacairns app. */
+export const signInUrl = '#';
+/** TODO: the address of the Datacairns LinkedIn page. */
+export const linkedInUrl = '#';
+
 export const mainNav: NavLink[] = [
   { label: 'Product', href: '/#platform' },
-  { label: 'Solutions', href: '/use-cases/' },
+  { label: 'Use cases', href: '/use-cases/', useCases: true },
   { label: 'Why Datacairns', href: '/#how-it-works' },
   { label: 'Resources', href: '/#ecosystem' },
 ];
 
-export const footerColumns: { h: string; links: NavLink[] }[] = [
+/** `useCases` puts every published use case above the column's own links. */
+export const footerColumns: { h: string; useCases?: boolean; links: NavLink[] }[] = [
   {
     h: 'Product',
     links: [
@@ -31,18 +53,14 @@ export const footerColumns: { h: string; links: NavLink[] }[] = [
     ],
   },
   {
-    h: 'Solutions',
-    links: [
-      { label: 'Public sector', href: '/use-cases/public-sector/' },
-      { label: 'Finance', href: '/use-cases/finance/' },
-      { label: 'Healthcare', href: '/use-cases/healthcare/' },
-    ],
+    h: 'Use cases',
+    useCases: true,
+    links: [{ label: 'All use cases', href: '/use-cases/' }],
   },
   {
     h: 'Resources',
     links: [
       { label: 'Docs', href: '#' },
-      { label: 'Use cases', href: '/use-cases/' },
       { label: 'Blog', href: '#' },
       { label: 'Events', href: '#' },
     ],

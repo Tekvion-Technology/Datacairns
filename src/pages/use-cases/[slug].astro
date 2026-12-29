@@ -16,7 +16,10 @@ interface Props {
   uc: UseCase;
 }
 const { uc } = Astro.props;
-const others = (await getUseCases()).filter((u) => u.slug !== uc.slug);
+// The next three in order, wrapping around, so every use case gets linked to.
+const all = await getUseCases();
+const at = all.findIndex((u) => u.slug === uc.slug);
+const others = [...all.slice(at + 1), ...all.slice(0, at)].slice(0, 3);
 const pageUrl = new URL(useCaseHref(uc), Astro.site).toString();
 
 const pebbles: Pebble[] = [
@@ -26,11 +29,11 @@ const pebbles: Pebble[] = [
 ];
 ---
 <BaseLayout title={`${uc.title} · Datacairns use case`} description={uc.sub}>
-  <SiteNav wide />
+  <SiteNav />
 
   <main>
     <header class="head">
-      <div class="wrap wide">
+      <div class="wrap">
         <nav aria-label="Breadcrumb" class="crumbs"><a href="/">Home</a> / <a href="/use-cases/">Use cases</a> / <span>{uc.title}</span></nav>
         <p class="eyebrow eyebrow--teal head__eyebrow">Use case · {uc.sector}</p>
         <h1 class="h-display head__title">{uc.title}</h1>
@@ -40,14 +43,17 @@ const pebbles: Pebble[] = [
     <section class="heroband">
       <svg class="deco heroband__lines" aria-hidden="true" viewBox="0 0 1440 460" preserveAspectRatio="none"><polyline points="250,40 1150,250 520,420 250,40" fill="none" stroke="#3A4542" stroke-width="1.5"></polyline><polyline points="900,60 1320,180 1080,400" fill="none" stroke="#3A4542" stroke-width="1.5"></polyline></svg>
       <Pebbles items={pebbles} />
-      {uc.photo && <UseCaseImage src={uc.photo} alt="" widths={[320, 640]} sizes="100vw" loading="eager" class="heroband__bg" aria-hidden="true" />}
-      {uc.photo && <UseCaseImage src={uc.photo} alt={uc.alt} widths={[640, 1024, 1440, 2048]} sizes="(max-width: 1100px) 100vw, 1400px" loading="eager" fetchpriority="high" class="heroband__img" />}
+      {uc.photo && ['left', 'right'].map((side) => (
+        <div class={`heroband__edge heroband__edge--${side}`} aria-hidden="true">
+          <UseCaseImage src={uc.photo} alt="" widths={[320]} sizes="320px" loading="eager" />
+        </div>
+      ))}
+      {uc.photo && <UseCaseImage src={uc.photo} alt={uc.alt} widths={[640, 1024, 1440, 2048]} sizes="(max-width: 1100px) 100vw, 1400px" loading="eager" fetchpriority="high" class="heroband__img" style={typeof uc.photo === 'object' ? `--ratio:${uc.photo.width / uc.photo.height}` : undefined} />}
       <div class="share">
         <span style="color:var(--slate)">Example scenario · 5 min read</span>
         <span class="share__links">
           <span style="font-weight:600">Share</span>
           <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener" aria-label="Share on LinkedIn">in</a>
-          <a href={`https://x.com/intent/post?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(uc.title)}`} target="_blank" rel="noopener" aria-label="Share on X">X</a>
           <button type="button" aria-label="Copy link" data-copy-link>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#070908" stroke-width="2" stroke-linecap="round"><path d="M10 14 a4 4 0 0 0 5.7 0 l3-3 a4 4 0 0 0 -5.7 -5.7 l-1 1"></path><path d="M14 10 a4 4 0 0 0 -5.7 0 l-3 3 a4 4 0 0 0 5.7 5.7 l1 -1"></path></svg>
           </button>
@@ -57,7 +63,7 @@ const pebbles: Pebble[] = [
     </section>
 
     <article class="article">
-      <div class="wrap wide">
+      <div class="wrap">
       <div class="article__inner">
         <p class="h-display article__sub">{uc.sub}</p>
 
@@ -91,12 +97,16 @@ const pebbles: Pebble[] = [
           {uc.deep.map((p) => <p class="body">{p}</p>)}
         </div>
 
-        <h2 class="h-display h2">Outcomes at a glance</h2>
-        <div class="outcomes">
-          {uc.outcomes.map((o) => (
-            <div class="outcome"><span class="outcome__n">{o.n}</span><span class="outcome__l">{o.l}</span></div>
-          ))}
-        </div>
+        {uc.outcomes.length > 0 && (
+          <>
+            <h2 class="h-display h2">Outcomes at a glance</h2>
+            <div class="outcomes">
+              {uc.outcomes.map((o) => (
+                <div class="outcome"><span class="outcome__n">{o.n}</span><span class="outcome__l">{o.l}</span></div>
+              ))}
+            </div>
+          </>
+        )}
 
         <div class="banner">
           <div style="flex:1 1 320px">
@@ -110,7 +120,7 @@ const pebbles: Pebble[] = [
     </article>
 
     <section class="others">
-      <div class="wrap wide">
+      <div class="wrap">
         <h2 class="h-display others__title">Other use cases</h2>
         <div class="others__grid">
           {others.map((r) => (
@@ -131,19 +141,25 @@ const pebbles: Pebble[] = [
 </BaseLayout>
 
 <style>
-  /* Header, article and related cards share the nav's left edge, which tracks the screen width. */
-  .wide { max-width: none; }
-  .head { padding: 18px clamp(24px, 3vw, 64px) 44px; }
+  .head { padding: 18px 24px 44px; }
   .crumbs { font-size: 13px; color: var(--slate); }
   .crumbs a { text-decoration: none; color: var(--slate); }
   .head__eyebrow { margin: 40px 0 12px; letter-spacing: 0.14em; }
   .head__title { max-width: 900px; font-size: clamp(36px, 4.6vw, 60px); }
 
-  /* Taller band that grows with the screen; the picture is shown whole (contain), never cropped. */
-  .heroband { position: relative; background: var(--ink); overflow: hidden; height: clamp(560px, 50vw, 960px); }
+  /* Taller band that grows with the screen; the picture is shown whole (contain), never cropped.
+     Always wider than the pictures, so any spare room is at the sides, where the edges below fill it. */
+  .heroband { position: relative; background: var(--ink); overflow: hidden; height: min(50vw, 960px); }
   .heroband__lines { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .heroband__bg { position: absolute; inset: -60px; width: calc(100% + 120px); height: calc(100% + 120px); max-width: none; object-fit: cover; filter: blur(48px) saturate(1.1); }
+  /* Each side continues the picture's own outermost colors: the same picture, stretched so only its edge shows. */
+  .heroband__edge { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+  .heroband__edge--left { left: 0; }
+  .heroband__edge--right { right: 0; }
+  .heroband__edge :global(img) { position: absolute; top: 0; width: 10000%; height: 100%; max-width: none; object-fit: fill; }
+  .heroband__edge--left :global(img) { left: 0; }
+  .heroband__edge--right :global(img) { right: 0; }
   .heroband__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; z-index: 1; }
+  .heroband__img { --pic: calc(min(50vw, 960px) * var(--ratio, 1.6)); --gap: calc(50% - var(--pic) / 2); mask-image: linear-gradient(to right, transparent var(--gap), #000 calc(var(--gap) + 90px), #000 calc(100% - var(--gap) - 90px), transparent calc(100% - var(--gap))); }
   .share {
     position: absolute; right: 0; bottom: 0; z-index: 2; background: var(--mist); padding: 18px 28px;
     display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; font-size: 13px;
@@ -155,7 +171,7 @@ const pebbles: Pebble[] = [
   }
   .share__ok { font-size: 12px; color: var(--teal); }
 
-  .article { padding: 72px clamp(24px, 3vw, 64px) 24px; }
+  .article { padding: 72px 24px 24px; }
   /* Like G42: the title sits on the page edge and the article column is pushed right of it. */
   .article__inner { max-width: clamp(760px, 40vw, 960px); margin-left: clamp(0px, 15vw, 420px); }
   @media (max-width: 1100px) { .article__inner { margin-left: clamp(0px, 8vw, 96px); } }
@@ -185,7 +201,7 @@ const pebbles: Pebble[] = [
   .banner__t { display: block; font-size: 22px; line-height: 1.1; }
   .banner__d { display: block; margin-top: 6px; font-size: 14px; }
 
-  .others { padding: 88px clamp(24px, 3vw, 64px) 96px; }
+  .others { padding: 88px 24px 96px; }
   .others__title { margin-bottom: 28px; font-size: clamp(22px, 2.4vw, 28px); }
   .others__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; }
   .other { text-decoration: none; display: flex; flex-direction: column; gap: 12px; }
@@ -201,8 +217,8 @@ const pebbles: Pebble[] = [
     .heroband { height: 300px; }
     .share { position: static; padding: 12px 16px; justify-content: space-between; }
     .heroband { display: flex; flex-direction: column; justify-content: flex-end; height: auto; }
-    .heroband__bg { display: none; }
-    .heroband__img { position: relative; height: auto; aspect-ratio: 2048 / 1414; object-fit: cover; }
+    .heroband__edge { display: none; }
+    .heroband__img { position: relative; height: auto; aspect-ratio: 2048 / 1414; object-fit: cover; mask-image: none; }
     .article { padding-top: 48px; }
     .article__inner { margin-left: 0; }
     .outcomes { grid-template-columns: repeat(2, minmax(0, 1fr)); }

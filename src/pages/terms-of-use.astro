@@ -1,0 +1,74 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { contact, legal } from '../data/site';
+
+const mail = `mailto:${contact.email}`;
+const toc = [
+  { id: 'about-these-terms', label: 'About these terms' },
+  { id: 'using-the-website', label: 'Using the website' },
+  { id: 'content', label: 'Our content' },
+  { id: 'information', label: 'Information on the website' },
+  { id: 'what-you-send-us', label: 'What you send us' },
+  { id: 'links', label: 'Links to other websites' },
+  { id: 'availability', label: 'Availability' },
+  { id: 'liability', label: 'Our liability' },
+  { id: 'governing-law', label: 'Governing law' },
+  { id: 'changes', label: 'Changes to these terms' },
+  { id: 'contact', label: 'Contact us' },
+];
+---
+<LegalPage
+  title="Terms of Use"
+  description="The terms that apply when you use the Datacairns website."
+  lead="These terms apply when you use this website. Please read them, and do not use the website if you do not agree with them."
+  toc={toc}
+>
+  <h2 id="about-these-terms">About these terms</h2>
+  <p>This website is operated by {legal.entity} (“Datacairns”, “we”, “us”), {contact.addressLines.join(', ')}.</p>
+  <p>These terms cover the website only. If you buy or use the Datacairns platform, a separate agreement applies. If that agreement conflicts with these terms, that agreement takes priority for the platform.</p>
+
+  <h2 id="using-the-website">Using the website</h2>
+  <p>You may use this website for lawful purposes, to learn about our products and to contact us. You must not:</p>
+  <ul>
+    <li>break any law or infringe anyone’s rights</li>
+    <li>try to gain unauthorized access to the website or the systems behind it</li>
+    <li>introduce malicious code, or overload or disrupt the website</li>
+    <li>send spam, or false or misleading information, through our forms</li>
+    <li>pretend to be someone else, or misrepresent your connection with an organization</li>
+  </ul>
+
+  <h2 id="content">Our content</h2>
+  <p>We or our licensors own the content of this website, including its text, design, graphics, logos and the Datacairns name. You may view, share links to and print pages for your own internal business use. You may not otherwise copy, change, republish or sell the content without our written permission.</p>
+  <p>Other product names and logos on this website belong to their owners. Showing them does not mean those owners endorse us.</p>
+
+  <h2 id="information">Information on the website</h2>
+  <p>The content is for general information. It is not professional advice, a binding offer or a guarantee of results.</p>
+  <ul>
+    <li>Use cases are example scenarios, and any figures in them are illustrative.</li>
+    <li>Screenshots may show sample data, and the product may look different.</li>
+    <li>Features may change, and planned features may be delayed or not released.</li>
+  </ul>
+
+  <h2 id="what-you-send-us">What you send us</h2>
+  <p>Make sure the information you send us is accurate and that you are allowed to share it. Please do not send confidential information through our forms. We handle personal data as described in our <a href="/privacy-notice/">Privacy Notice</a>.</p>
+  <p>If you send us ideas or feedback about our products, we may use them without owing you payment.</p>
+
+  <h2 id="links">Links to other websites</h2>
+  <p>We link to some websites that we do not control. We are not responsible for their content or for how they handle your data.</p>
+
+  <h2 id="availability">Availability</h2>
+  <p>We provide this website “as is” and “as available”. We try to keep it accurate and running, but we do not promise that it will always be available, complete or free of errors. We may change, suspend or remove any part of it at any time.</p>
+
+  <h2 id="liability">Our liability</h2>
+  <p>As far as the law allows, we are not liable for indirect or consequential loss, or for loss of profit, business or data, arising from your use of this website or your reliance on its content.</p>
+  <p>Nothing in these terms limits liability that cannot be limited by law, including liability for fraud or gross negligence.</p>
+
+  <h2 id="governing-law">Governing law</h2>
+  <p>These terms are governed by the laws of the Emirate of Dubai and the federal laws of the United Arab Emirates that apply there. The courts of Dubai have jurisdiction over any dispute about them.</p>
+
+  <h2 id="changes">Changes to these terms</h2>
+  <p>We may update these terms from time to time. The date at the top shows when they last changed. If you keep using the website after a change, the updated terms apply.</p>
+
+  <h2 id="contact">Contact us</h2>
+  <p>Questions about these terms? Email <a href={mail}>{contact.email}</a>.</p>
+</LegalPage>

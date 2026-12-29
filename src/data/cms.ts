@@ -44,6 +44,7 @@ let cache: Promise<UseCase[]> | undefined;
 /**
  * Published use cases from Strapi, in editor order. Falls back to the built-in data
  * when STRAPI_TOKEN is not set, the CMS is unreachable, or it returns no entries.
+ * Built-in use cases marked `local` are added after the CMS ones until the CMS publishes the same slug.
  */
 export function getUseCases(): Promise<UseCase[]> {
   cache ??= load();
@@ -60,7 +61,8 @@ async function load(): Promise<UseCase[]> {
     const { data } = (await res.json()) as { data: StrapiUseCase[] };
     if (!data?.length) throw new Error('no entries');
     console.log(`[cms] ${data.length} use cases from Strapi`);
-    return data.map(fromStrapi);
+    const fromCms = data.map(fromStrapi);
+    return [...fromCms, ...fallbackUseCases.filter((u) => u.local && !fromCms.some((c) => c.slug === u.slug))];
   } catch (err) {
     console.warn(`[cms] Strapi unavailable (${(err as Error).message}); using built-in use cases`);
     return fallbackUseCases;

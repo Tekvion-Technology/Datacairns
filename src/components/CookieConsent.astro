@@ -1,0 +1,138 @@
+---
+/** Asks for a cookie choice on the first visit. Any `[data-cookie-settings]` button opens it again. */
+const kinds = [
+  { id: 'necessary', label: 'Necessary', text: 'Keep the website working and secure. Always on.' },
+  { id: 'analytics', label: 'Analytics', text: 'Help us understand how the website is used.' },
+  { id: 'marketing', label: 'Marketing', text: 'Help us measure and improve our campaigns.' },
+];
+---
+<section class="cc" aria-labelledby="cc-title" tabindex="-1" data-cookie-consent hidden>
+  <div class="cc__inner">
+    <div class="cc__copy">
+      <h2 class="cc__title" id="cc-title"><span aria-hidden="true">🍪</span> We value your privacy</h2>
+      <p class="cc__text">We use necessary cookies to run this website. With your permission, we may also use cookies to analyze site traffic and for marketing. By clicking “Accept all”, you consent to these cookies. Read our <a href="/cookie-policy/">Cookie Policy</a> and <a href="/privacy-notice/">Privacy Notice</a>.</p>
+    </div>
+    <div class="cc__actions">
+      <button type="button" class="cc__btn" aria-expanded="false" aria-controls="cc-options" data-cookie-customize>Customize</button>
+      <button type="button" class="cc__btn" data-cookie-necessary>Necessary only</button>
+      <button type="button" class="cc__btn cc__btn--main" data-cookie-all>Accept all</button>
+    </div>
+    <div class="cc__options" id="cc-options" data-cookie-options hidden>
+      {kinds.map((k) => (
+        <label class="cc__option">
+          <span class="cc__option-copy"><strong>{k.label}</strong><span>{k.text}</span></span>
+          <input type="checkbox" role="switch" checked={k.id === 'necessary'} disabled={k.id === 'necessary'} data-cookie-kind={k.id} />
+        </label>
+      ))}
+      <button type="button" class="cc__btn cc__btn--main cc__save" data-cookie-save>Save choices</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cc {
+    position: fixed; inset: auto 0 0; z-index: 100; max-height: 100vh; max-height: 100dvh; overflow-y: auto; padding: 18px 24px;
+    background: #fff; color: var(--ink); border-top: 1px solid var(--line-2); box-shadow: 0 -8px 30px rgba(7, 9, 8, 0.1); animation: ccIn 0.4s ease-out;
+  }
+  .cc[hidden], .cc__options[hidden] { display: none; }
+  .cc:focus { outline: none; }
+  .cc__inner { max-width: var(--wrap); margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px; }
+  .cc__copy { flex: 1 1 480px; }
+  .cc__title { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.4; }
+  .cc__text { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--slate); }
+  .cc__text a { color: var(--teal); font-weight: 600; text-underline-offset: 3px; }
+  .cc__actions { display: flex; gap: 8px; }
+  .cc__btn {
+    min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line-2); border-radius: 10px; background: #fff;
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; cursor: pointer;
+  }
+  .cc__btn:hover { border-color: var(--ink); }
+  .cc__btn--main { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .cc__btn--main:hover { background: #1c2320; }
+  .cc__options {
+    flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, 1fr) auto; align-items: center; gap: 12px;
+    padding-top: 16px; border-top: 1px solid var(--line-2);
+  }
+  .cc__option { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 100%; padding: 12px 14px; border-radius: 10px; background: var(--mist); cursor: pointer; }
+  .cc__option-copy { display: grid; gap: 2px; font-size: 13px; line-height: 1.4; color: var(--slate); }
+  .cc__option-copy strong { font-size: 14px; color: var(--ink); }
+  .cc__option input {
+    appearance: none; flex: none; position: relative; width: 44px; height: 26px; margin: 0; border-radius: 999px; background: #7b8683; cursor: pointer; transition: background 0.2s;
+  }
+  .cc__option input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+  .cc__option input:checked { background: var(--teal); }
+  .cc__option input:checked::after { transform: translateX(18px); }
+  .cc__option:has(:disabled), .cc__option input:disabled { cursor: default; }
+  .cc__option input:disabled { opacity: 0.55; }
+  @keyframes ccIn { from { opacity: 0; transform: translateY(24px); } }
+  @media (max-width: 900px) {
+    .cc__options { grid-template-columns: 1fr; }
+    .cc__option { height: auto; }
+  }
+  @media (max-width: 640px) {
+    .cc { padding: 16px; }
+    .cc__text { font-size: 13px; }
+    .cc__copy { flex-basis: 100%; }
+    .cc__actions { flex: 1 0 100%; display: grid; grid-template-columns: 1fr 1fr; }
+    .cc__btn--main { order: -1; grid-column: 1 / -1; }
+    .cc__save { order: 0; }
+    .cc__option { padding: 10px 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cc { animation: none; } }
+  @media print { .cc { display: none; } }
+</style>
+
+<script>
+  import { getChoices, saveChoices, type Choices, type Kind } from '../scripts/consent';
+
+  const box = document.querySelector<HTMLElement>('[data-cookie-consent]')!;
+  const customize = box.querySelector<HTMLButtonElement>('[data-cookie-customize]')!;
+  const options = box.querySelector<HTMLElement>('[data-cookie-options]')!;
+  const toggle = (kind: Kind) => box.querySelector<HTMLInputElement>(`[data-cookie-kind="${kind}"]`)!;
+  let opener: HTMLElement | null = null;
+
+  const showOptions = (open: boolean) => {
+    options.hidden = !open;
+    customize.setAttribute('aria-expanded', String(open));
+  };
+  const close = () => {
+    box.hidden = true;
+    showOptions(false);
+    opener?.focus({ preventScroll: true });
+    opener = null;
+  };
+  const choose = (next: Choices) => {
+    const before = getChoices();
+    saveChoices(next);
+    close();
+    // Optional scripts that already started can only be stopped by loading the page again.
+    if ((before?.analytics && !next.analytics) || (before?.marketing && !next.marketing)) location.reload();
+  };
+
+  if (!getChoices()) box.hidden = false;
+
+  customize.addEventListener('click', () => showOptions(options.hidden));
+  box.querySelector('[data-cookie-necessary]')!.addEventListener('click', () => choose({ analytics: false, marketing: false }));
+  box.querySelector('[data-cookie-all]')!.addEventListener('click', () => choose({ analytics: true, marketing: true }));
+  box.querySelector('[data-cookie-save]')!.addEventListener('click', () =>
+    choose({ analytics: toggle('analytics').checked, marketing: toggle('marketing').checked }),
+  );
+
+  // Reopening shows the switches as they were last saved.
+  document.querySelectorAll<HTMLElement>('[data-cookie-settings]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const saved = getChoices();
+      toggle('analytics').checked = saved?.analytics ?? false;
+      toggle('marketing').checked = saved?.marketing ?? false;
+      opener = b;
+      showOptions(true);
+      box.hidden = false;
+      box.focus({ preventScroll: true });
+    }),
+  );
+
+  // Escape closes it only when a choice has already been made.
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && getChoices()) close();
+  });
+</script>

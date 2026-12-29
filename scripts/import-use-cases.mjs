@@ -16,7 +16,7 @@ src = src
   .replace(/export interface UseCase \{[\s\S]*?\n\}\n/, '')
   .replace(/^\s*photo: \w+,\s*$/gm, '')
   .replace(/const all: UseCase\[\]/, 'const all')
-  .replace(/export const useCases[\s\S]*$/, 'return all;');
+  .replace(/export const fallbackUseCases[\s\S]*$/, 'return all;');
 const items = new Function(src)();
 
 const headers = { Authorization: `Bearer ${TOKEN}` };

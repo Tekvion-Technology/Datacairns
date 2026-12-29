@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteNav from './SiteNav.astro';
+import SiteFooter from './SiteFooter.astro';
+import { legal, legalLinks } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  lead: string;
+  /** One entry per <h2 id> in the page content. */
+  toc: { id: string; label: string }[];
+}
+const { title, description, lead, toc } = Astro.props;
+---
+<BaseLayout title={`${title} · Datacairns`} description={description}>
+  <SiteNav />
+
+  <main>
+    <header class="head">
+      <div class="wrap">
+        <nav aria-label="Breadcrumb" class="crumbs"><a href="/">Home</a> / <span>{title}</span></nav>
+        <h1 class="h-display head__title">{title}</h1>
+        <p class="head__lead">{lead}</p>
+        <p class="head__date">Last updated: {legal.updated}</p>
+      </div>
+    </header>
+
+    <div class="pad">
+      <div class="wrap legal">
+        <nav class="toc" aria-label="On this page">
+          <span class="eyebrow">On this page</span>
+          <ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}</ol>
+        </nav>
+        <div class="legal__main">
+          <div class="legal__body"><slot /></div>
+          <nav class="legal__more" aria-label="Other legal pages">
+            {legalLinks.filter((l) => l.label !== title).map((l) => <a href={l.href} class="link-arrow">{l.label} →</a>)}
+          </nav>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .head { padding: 18px 24px 48px; background: var(--porcelain); }
+  .crumbs { font-size: 13px; color: var(--slate); }
+  .crumbs a { text-decoration: none; color: var(--slate); }
+  .head__title { margin-top: 44px; font-size: clamp(40px, 5vw, 64px); }
+  .head__lead { margin: 16px 0 0; max-width: 620px; font-size: 16px; line-height: 1.6; color: var(--slate); }
+  .head__date { margin: 16px 0 0; font-size: 13px; color: var(--slate); }
+
+  .pad { padding: 56px 24px 96px; }
+  .legal { display: grid; grid-template-columns: 240px minmax(0, 720px); gap: 72px; align-items: start; }
+  .toc { position: sticky; top: 32px; }
+  .toc ol { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .toc a { font-size: 14px; line-height: 1.4; color: var(--slate); text-decoration: none; }
+  .toc a:hover { color: var(--teal); }
+
+  .legal__body { font-size: 16px; line-height: 1.7; color: var(--slate); overflow-wrap: break-word; }
+  .legal__body :global(h2) { margin: 48px 0 12px; scroll-margin-top: 96px; font-size: 22px; line-height: 1.3; color: var(--ink); }
+  .legal__body :global(h2:first-child) { margin-top: 0; }
+  .legal__body :global(p) { margin: 0 0 14px; }
+  .legal__body :global(ul) { margin: 0 0 14px; padding-left: 20px; }
+  .legal__body :global(li) { margin-bottom: 8px; }
+  .legal__body :global(strong) { color: var(--ink); font-weight: 600; }
+  .legal__body :global(a) { color: var(--teal); }
+  .legal__body :global(.tablewrap) { overflow-x: auto; margin: 0 0 14px; }
+  .legal__body :global(table) { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+  .legal__body :global(th), .legal__body :global(td) { padding: 12px 16px 12px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  .legal__body :global(th) { color: var(--ink); font-weight: 600; }
+  .legal__more { margin-top: 48px; padding-top: 24px; border-top: 1.5px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px 32px; }
+
+  @media (max-width: 860px) {
+    .legal { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    .toc { position: static; padding: 20px; border: 1.5px solid var(--porcelain); border-radius: 12px; }
+  }
+  @media (max-width: 640px) {
+    .head, .pad { padding-left: 16px; padding-right: 16px; }
+    .head__title { margin-top: 28px; }
+    .pad { padding-top: 32px; padding-bottom: 64px; }
+  }
+</style>

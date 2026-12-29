@@ -5,22 +5,19 @@ import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import LogoMark from '../components/LogoMark.astro';
 import Pebbles, { type Pebble } from '../components/Pebbles.astro';
+import LogoMarquee from '../components/LogoMarquee.astro';
 import UseCaseImage from '../components/UseCaseImage.astro';
 import { useCaseHref } from '../data/useCases';
 import { getUseCases } from '../data/cms';
+import { hasAddress } from '../data/site';
 
 const useCases = await getUseCases();
 
-import assistantReady from '../assets/assistant-ready.png';
+import assistantChat from '../assets/assistant-chat.png';
 import assistantAnswer from '../assets/assistant-answer.png';
 import dashboardSales from '../assets/dashboard-sales.png';
 import agentBuilder from '../assets/agent-builder.png';
 import sourcesImg from '../assets/sources-databases.png';
-import logoSharepoint from '../assets/logo-sharepoint.png';
-import logoMysql from '../assets/logo-mysql.png';
-import logoPowerbi from '../assets/logo-powerbi.png';
-import logoOllama from '../assets/logo-ollama.png';
-import logoOracle from '../assets/logo-oracle.png';
 
 const heroPebbles: Pebble[] = [
   { motion: 'wander', left: '5%', top: '140px', w: 44, h: 26, color: '#00D2AA', r: '-10deg', dx: '40px' },
@@ -48,6 +45,19 @@ const ctaPebbles: Pebble[] = [
 
 const sources = ['Databases', 'Excel', 'Files', 'SaaS apps', 'Event streams'];
 
+// Loose pebbles in the page margins. `k` is how far across the margin they sit (0 = screen edge, 1 = content).
+const side = (edge: 'left' | 'right', k: number, top: string, w: number, color: string, motion: Pebble['motion'], r: string, delay: string): Pebble => ({
+  motion, top, w, h: Math.round(w * 0.6), color, r, delay,
+  [edge]: `calc((50vw - 600px) * ${k} - ${w / 2}px)`,
+});
+const sidePebbles = {
+  hero: [side('left', 0.5, '74%', 30, '#00D2AA', 'hop', '-14deg', '-2s'), side('right', 0.45, '84%', 22, '#070908', 'drift', '18deg', '-5s')],
+  platform: [side('left', 0.4, '30%', 20, '#070908', 'drift', '24deg', '-3s'), side('right', 0.55, '68%', 28, '#00D2AA', 'hop', '-10deg', '-1s')],
+  how: [side('left', 0.55, '62%', 28, '#00D2AA', 'hop', '12deg', '-4s'), side('right', 0.4, '24%', 18, '#070908', 'drift', '-20deg', '-7s')],
+  arch: [side('left', 0.45, '20%', 18, '#070908', 'hop', '-16deg', '-6s'), side('right', 0.5, '42%', 30, '#00D2AA', 'drift', '14deg', '-2s'), side('left', 0.5, '76%', 26, '#00D2AA', 'drift', '-8deg', '-8s')],
+  eco: [side('right', 0.45, '30%', 20, '#070908', 'hop', '16deg', '-3s'), side('left', 0.5, '58%', 26, '#00D2AA', 'drift', '-12deg', '-5s')],
+};
+
 const valueProps = [
   { k: 'Easy', t: 'Bring your data and AI strategy to life', d: 'Spend less time configuring infrastructure and more time on outcomes, on one fully managed platform.', icon: 'trend' },
   { k: 'Connected', t: 'Work with the stack you already have', d: 'Open formats and native connectors mean your clouds, databases and BI tools plug straight in.', icon: 'nodes' },
@@ -63,14 +73,6 @@ const capabilities = [
   { t: 'Data sharing', d: 'Share live data across teams, clouds and partners without copies.' },
 ];
 
-const integrations = [
-  { label: 'SharePoint', img: logoSharepoint, scale: 1.25 },
-  { label: 'MySQL', img: logoMysql, scale: 1 },
-  { label: 'Power BI', img: logoPowerbi, scale: 1 },
-  { label: 'Ollama', img: logoOllama, scale: 1 },
-  { label: 'Oracle', img: logoOracle, scale: 1.55 },
-];
-
 const ecosystem = [
   { t: 'Partner network', d: 'Technology and services partners who help you connect, migrate and build on Datacairns.', link: 'Become a partner', href: '/contact/', icon: 'people' },
   { t: 'Developer community', d: 'Docs, quickstarts and a place to ask questions and share what you build.', link: 'Visit the developer center', href: '#', icon: 'code' },
@@ -84,11 +86,16 @@ const ecosystem = [
   <!-- 1. HERO -->
   <header class="hero">
     <Pebbles items={heroPebbles} />
+    <Pebbles items={sidePebbles.hero} side />
     <SiteNav variant="hero" />
     <div class="hero__copy">
-      <h1 class="h-display hero__title">The enterprise data warehouse <span class="accent">for all your data</span></h1>
-      <p class="hero__tag">Connect databases, Excel and files. Get reporting you can trust.</p>
-      <p class="hero__lead lead">Bring your data into one governed place, and ask anything of it with built-in AI.</p>
+      <h1 aria-label="Data and AI" class="hero__title">
+        <span>Data</span>
+        <span aria-hidden="true" class="hero__mark"><LogoMark size="56%" /></span>
+        <span class="accent">AI</span>
+      </h1>
+      <p class="hero__tag">The enterprise data warehouse for all your data</p>
+      <p class="hero__lead lead">Connect any data source, get reporting you can trust, and ask anything of your data with built-in AI.</p>
       <div class="hero__ctas stack-mobile">
         <a href="/contact/?topic=demo" class="btn btn--mint btn--lg">Book a demo</a>
         <a href="#assistant" class="btn btn--white btn--lg">Meet the AI assistant</a>
@@ -97,7 +104,7 @@ const ecosystem = [
     <div class="hero__shot">
       <div class="window hero__window">
         <div class="window__bar"><span></span><span></span><span></span></div>
-        <Image src={assistantReady} alt="The Datacairns assistant, ready for a question" widths={[640, 1000, 1400]} sizes="(max-width: 1000px) 100vw, 1000px" loading="eager" fetchpriority="high" />
+        <Image src={assistantChat} alt="The Datacairns assistant answering a question about European countries with a table and a bar chart from the Countries dataset" widths={[640, 1000, 1400, 1906]} sizes="(max-width: 1000px) 100vw, (max-width: 1538px) 1000px, 1200px" quality={95} loading="eager" fetchpriority="high" />
       </div>
     </div>
   </header>
@@ -117,6 +124,7 @@ const ecosystem = [
 
     <!-- 3. WHAT IS DATACAIRNS -->
     <section class="sec sec--platform" id="platform">
+      <Pebbles items={sidePebbles.platform} side />
       <div class="wrap split">
         <div class="split__text">
           <span class="eyebrow">What is Datacairns?</span>
@@ -162,6 +170,7 @@ const ecosystem = [
 
     <!-- 5. HOW IT WORKS -->
     <section class="sec sec--how" id="how-it-works">
+      <Pebbles items={sidePebbles.how} side />
       <div class="wrap">
         <div class="ruled">
           <span></span>
@@ -202,6 +211,7 @@ const ecosystem = [
 
     <!-- 7. ARCHITECTURE GRID + SPOTLIGHTS -->
     <section class="sec sec--arch" id="architecture">
+      <Pebbles items={sidePebbles.arch} side />
       <div class="wrap">
         <p class="eyebrow center">The Datacairns platform</p>
         <h2 class="h-display h-section center arch__title">Streamline your architecture.<br /><span class="accent">Break down data silos.</span></h2>
@@ -246,13 +256,9 @@ const ecosystem = [
 
     <!-- 8. INTEGRATIONS -->
     <section class="sec sec--logos">
-      <div class="wrap center" style="max-width:1000px">
+      <div class="wrap center">
         <p class="eyebrow" style="margin-bottom:22px">Works with the tools you already use</p>
-        <ul class="logos">
-          {integrations.map((i) => (
-            <li><Image src={i.img} alt={i.label} widths={[132, 264]} sizes="132px" style={`transform:scale(${i.scale})`} /></li>
-          ))}
-        </ul>
+        <LogoMarquee />
       </div>
     </section>
 
@@ -312,6 +318,7 @@ const ecosystem = [
 
     <!-- 10. ECOSYSTEM -->
     <section class="sec sec--eco" id="ecosystem">
+      <Pebbles items={sidePebbles.eco} side />
       <div class="wrap">
         <p class="eyebrow center">Grow with us</p>
         <h2 class="h-display h-section center" style="margin:10px 0 48px">The Datacairns<br /><span class="accent">ecosystem</span></h2>
@@ -325,7 +332,7 @@ const ecosystem = [
               </svg>
               <span class="feature__t">{e.t}</span>
               <span class="feature__d">{e.d}</span>
-              <a href={e.href} class="link-arrow">{e.link} →</a>
+              {hasAddress(e.href) && <a href={e.href} class="link-arrow">{e.link} →</a>}
             </div>
           ))}
         </div>
@@ -353,19 +360,47 @@ const ecosystem = [
 
 <style>
   .center { text-align: center; }
-  .sec { padding-left: 24px; padding-right: 24px; }
+  .sec { position: relative; padding-left: 24px; padding-right: 24px; }
 
   /* Hero */
-  .hero { background: var(--porcelain); position: relative; overflow: hidden; }
+  .hero { background: var(--porcelain); position: relative; overflow: hidden; overflow: clip; }
+  /* The open menu may be taller than the hero, which would cut it off. */
+  .hero:has(.nav__mobile:not([hidden])), .hero:has(.dd__panel:not([hidden])) { overflow: visible; }
   .hero__copy { max-width: 1000px; margin: 0 auto; padding: 64px 24px 44px; text-align: center; position: relative; }
-  .hero__title { font-size: clamp(34px, 5.6vw, 68px); text-wrap: balance; }
-  .hero__tag { margin: 20px 0 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 2.4vw, 30px); }
-  .hero__lead { margin: 14px auto 0; max-width: 600px; }
+  .hero__title {
+    margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 28px;
+    font-family: var(--font-display); font-weight: 900; font-size: clamp(56px, 8vw, 104px); line-height: 1; text-transform: uppercase;
+  }
+  .hero__mark {
+    width: clamp(56px, 6vw, 84px); height: clamp(56px, 6vw, 84px); border-radius: 50%; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero__tag { margin: 20px 0 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 2.4vw, 30px); text-wrap: balance; }
+  .hero__lead { margin: 14px auto 0; max-width: 600px; text-wrap: balance; }
   .hero__ctas { margin-top: 30px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-  .hero__shot { max-width: 1000px; margin: 0 auto; padding: 0 24px; position: relative; }
+  .hero__shot { max-width: clamp(1000px, 65vw, 1248px); margin: 0 auto; padding: 0 24px; position: relative; }
+  /* Fades the bottom of the shot, its border and its shadow into the hero background. */
+  .hero__shot::after {
+    content: ''; position: absolute; inset: auto 0 0; height: 45%; pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--porcelain) 92%);
+  }
   .hero__window { border-bottom: none; border-radius: 14px 14px 0 0; box-shadow: 0 -6px 30px rgba(7, 9, 8, 0.08); }
   .hero__window .window__bar { height: 32px; padding: 0 14px; gap: 8px; }
   .hero__window .window__bar span { width: 12px; height: 12px; }
+  /* The shot rises in on load. On scroll it holds still for 60vh while the script below animates it,
+     and the rest of the page slides up over it (a 60vh spacer makes the hero taller, and main overlaps it by the same). */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero::after { content: ''; display: block; height: 60vh; }
+    .hero + main { position: relative; z-index: 1; margin-top: -60vh; background: #fff; }
+    .hero__shot { position: sticky; top: 24px; }
+    @media (max-width: 900px) { .hero__shot { top: 100px; } }
+    .hero__shot { animation: heroRise 2.2s cubic-bezier(0.33, 0.7, 0.3, 1) 0.2s both; }
+    .hero__window { transform-origin: 50% 100%; }
+  }
+  @keyframes heroRise {
+    from { opacity: 0; transform: translateY(220px); }
+    to { opacity: 1; transform: none; }
+  }
 
   /* Message card */
   .sec--message { padding-top: 56px; }
@@ -463,9 +498,6 @@ const ecosystem = [
 
   /* Integrations */
   .sec--logos { padding-bottom: 88px; }
-  .logos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 48px; }
-  .logos li { width: 132px; height: 56px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .logos :global(img) { width: 132px; height: 56px; object-fit: contain; display: block; }
 
   /* Use-case band */
   .band { background: var(--ink); color: #fff; padding-top: 96px; padding-bottom: 96px; position: relative; overflow: hidden; }
@@ -551,6 +583,50 @@ const ecosystem = [
 </style>
 
 <script>
+  // Hero shot: while it is held in place, sink, shrink and fade it. The motion glides after the scroll
+  // instead of matching it exactly, so even one quick flick of the wheel plays as an animation.
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const shot = document.querySelector<HTMLElement>('.hero__shot');
+  const shotWindow = document.querySelector<HTMLElement>('.hero__window');
+  if (hero && shot && shotWindow) {
+    /** Higher is slower: the time in ms to cover about two thirds of the remaining distance. */
+    const GLIDE = 380;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let shown = 0;
+    let last = 0;
+    let frame = 0;
+
+    const target = () => {
+      if (reduced.matches) return 0;
+      const hold = parseFloat(getComputedStyle(hero, '::after').height);
+      const top = hero.getBoundingClientRect().bottom - hold - shot.offsetHeight;
+      return Math.min(1, Math.max(0, (parseFloat(getComputedStyle(shot).top) - top) / hold));
+    };
+    const draw = () => {
+      shotWindow.style.transform = shown ? `translateY(${shown * 14}%) scale(${1 - shown * 0.14})` : '';
+      shotWindow.style.opacity = shown ? String(1 - shown * 0.75) : '';
+    };
+    const step = (now: number) => {
+      const goal = target();
+      shown += (goal - shown) * (1 - Math.exp(-Math.min(now - last, 64) / GLIDE));
+      last = now;
+      const done = Math.abs(goal - shown) < 0.001;
+      if (done) shown = goal;
+      draw();
+      frame = done ? 0 : requestAnimationFrame(step);
+    };
+    const start = () => {
+      if (frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(step);
+    };
+    window.addEventListener('scroll', start, { passive: true });
+    window.addEventListener('resize', start);
+    reduced.addEventListener('change', start);
+    shown = target();
+    draw();
+  }
+
   const slides = Array.from(document.querySelectorAll<HTMLElement>('[data-uc-slide]'));
   const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-uc-chip]'));
   const count = document.querySelector<HTMLElement>('[data-uc-count]');

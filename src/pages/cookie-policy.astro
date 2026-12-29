@@ -1,0 +1,67 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { contact } from '../data/site';
+
+const mail = `mailto:${contact.email}`;
+const toc = [
+  { id: 'what-cookies-are', label: 'What cookies are' },
+  { id: 'what-we-use', label: 'What we use' },
+  { id: 'security-cookies', label: 'Security cookies' },
+  { id: 'other-services', label: 'Other services' },
+  { id: 'your-choices', label: 'Your choices' },
+  { id: 'changes', label: 'Changes to this policy' },
+  { id: 'contact', label: 'Contact us' },
+];
+---
+<LegalPage
+  title="Cookie Policy"
+  description="Which cookies the Datacairns website uses, what they are for, and how you can control them."
+  lead="The short version: we do not use analytics, advertising or tracking cookies on this website."
+  toc={toc}
+>
+  <h2 id="what-cookies-are">What cookies are</h2>
+  <p>Cookies are small text files that a website saves on your device. Some are needed for a site to work or stay secure. Others remember your choices, measure how a site is used, or support advertising. Similar technologies, such as your browser’s local storage, can do the same things.</p>
+
+  <h2 id="what-we-use">What we use</h2>
+  <p>We sort cookies and similar storage into three groups.</p>
+  <p><strong>Necessary.</strong> These keep the website working and secure, so they are always on. We save one item ourselves, in your browser’s local storage, to remember your cookie choice. It stays on your device and is not sent to us.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Necessary storage">
+    <table>
+      <thead><tr><th>Name</th><th>Set by</th><th>Purpose</th><th>Lasts</th></tr></thead>
+      <tbody>
+        <tr><td>datacairns-cookie-choice</td><td>Datacairns</td><td>Remembers your cookie choice</td><td>We ask again after 14 days. It stays in your browser until you clear it.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Analytics.</strong> These would help us understand how the website is used.</p>
+  <p><strong>Marketing.</strong> These would help us measure and improve our campaigns.</p>
+  <p>Analytics and marketing cookies are optional. We do not use any today, and there are no analytics, advertising or social media trackers on this website. If we add any, they will only run if you allowed that group, and we will list them here first.</p>
+
+  <h2 id="security-cookies">Security cookies</h2>
+  <p>Our hosting provider, Cloudflare, may set strictly necessary cookies if it needs to tell real visitors from bots or block an attack. You may never receive them. They are not used for advertising.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Security cookies">
+    <table>
+      <thead><tr><th>Cookie</th><th>Set by</th><th>Purpose</th><th>Lasts</th></tr></thead>
+      <tbody>
+        <tr><td>__cf_bm</td><td>Cloudflare</td><td>Helps detect and block bots</td><td>30 minutes of inactivity</td></tr>
+        <tr><td>cf_clearance</td><td>Cloudflare</td><td>Remembers that you passed a security check</td><td>A limited period set by our security settings</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>You can read more in <a href="https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/" target="_blank" rel="noopener">Cloudflare’s cookie documentation</a>.</p>
+
+  <h2 id="other-services">Other services</h2>
+  <p>Our fonts are loaded from Google Fonts. We do not use this to set cookies, but your browser does send Google your IP address when it requests the fonts. Our <a href="/privacy-notice/">Privacy Notice</a> explains more.</p>
+  <p>If you follow a link to another website, such as LinkedIn or Google Maps, that site may set its own cookies under its own policy.</p>
+
+  <h2 id="your-choices">Your choices</h2>
+  <p>When you first visit, you can choose “Accept all” or “Necessary only”, or use “Customize” to allow only the groups you want. You can change your mind at any time with the “Cookie settings” link at the bottom of every page, or here:</p>
+  <p><button type="button" class="btn btn--ink" data-cookie-settings>Open cookie settings</button></p>
+  <p>You can also block or delete cookies in your browser settings. If you block the security cookies above, you may be asked to pass a security check more often, or some pages may not load.</p>
+
+  <h2 id="changes">Changes to this policy</h2>
+  <p>If we start using other cookies, we will update this page first and ask for your choice again. The date at the top shows when this policy last changed.</p>
+
+  <h2 id="contact">Contact us</h2>
+  <p>Questions about cookies? Email <a href={mail}>{contact.email}</a>.</p>
+</LegalPage>

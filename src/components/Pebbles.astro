@@ -18,9 +18,11 @@ export interface Pebble {
 }
 interface Props {
   items: Pebble[];
+  /** For pebbles in the page margins: shown only when the margins are wide enough (1400px up). */
+  side?: boolean;
 }
-const { items } = Astro.props;
-const styleFor = (p: Pebble) =>
+const { items, side = false } = Astro.props;
+const styleFor = (p: Pebble, i: number) =>
   [
     p.left && `left:${p.left}`,
     p.right && `right:${p.right}`,
@@ -29,6 +31,8 @@ const styleFor = (p: Pebble) =>
     `width:${p.w}px`,
     `height:${p.h}px`,
     `background:${p.color}`,
+    // Spreads the speeds between 0.85x and 1.25x.
+    `--t:${(0.85 + ((i * 0.37) % 1) * 0.4).toFixed(2)}`,
     p.r && `--r:${p.r}`,
     p.dx && `--dx:${p.dx}`,
     p.delay && `animation-delay:${p.delay}`,
@@ -36,4 +40,4 @@ const styleFor = (p: Pebble) =>
     .filter(Boolean)
     .join(';');
 ---
-{items.map((p) => <span class={`deco pb pb-${p.motion}`} aria-hidden="true" style={styleFor(p)}></span>)}
+{items.map((p, i) => <span class:list={['deco', 'pb', `pb-${p.motion}`, { 'deco--side': side }]} aria-hidden="true" style={styleFor(p, i)}></span>)}

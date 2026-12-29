@@ -137,39 +137,34 @@ a:hover { color: var(--slate-2); }
 .window__bar span:nth-child(3) { background: #28c840; }
 .window img { display: block; width: 100%; height: auto; }
 
-/* ---------- Pebbles (playful G42 dots, reworked) ---------- */
-.pb { position: absolute; border-radius: 999px; will-change: transform; pointer-events: none; }
-.pb-drift { animation: dcDrift 11s ease-in-out infinite; }
-.pb-wander { animation: dcWander 16s ease-in-out infinite; }
-.pb-hop { animation: dcHop 3.8s ease-in-out infinite; }
-.pb-roll { animation: dcRoll 13s ease-in-out infinite; }
-@keyframes dcDrift {
-  0%, 100% { transform: translate(0, 0) rotate(var(--r, 0deg)); }
-  33% { transform: translate(14px, -18px) rotate(calc(var(--r, 0deg) + 10deg)); }
-  66% { transform: translate(-10px, -6px) rotate(calc(var(--r, 0deg) - 8deg)); }
+/* ---------- Pebbles (playful G42 dots, reworked) ----------
+   Each pebble sways left-right (translate), up-down (transform), tilts (rotate) and
+   breathes (scale) on separate sine waves of different lengths. The waves never line up,
+   so the path keeps curving instead of stopping at keyframes.
+   --t stretches the timing so that no two pebbles move in step. */
+.pb {
+  --x: 14px; --y: 14px; --tilt: 10deg; --sx: 9s; --sy: 6.5s; --sr: 11s;
+  position: absolute; border-radius: 999px; pointer-events: none;
+  will-change: translate, transform, rotate, scale;
+  animation:
+    pbSway calc(var(--sx) * var(--t, 1)) infinite alternate,
+    pbFloat calc(var(--sy) * var(--t, 1)) infinite alternate,
+    pbTilt calc(var(--sr) * var(--t, 1)) infinite alternate,
+    pbBreathe calc(4.3s * var(--t, 1)) infinite alternate;
+  animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
 }
-@keyframes dcWander {
-  0%, 100% { transform: translate(0, 0) rotate(var(--r, 0deg)); }
-  25% { transform: translate(var(--dx, 30px), -24px) rotate(calc(var(--r, 0deg) + 25deg)); }
-  50% { transform: translate(calc(var(--dx, 30px) * 1.4), 10px) rotate(calc(var(--r, 0deg) + 55deg)); }
-  75% { transform: translate(calc(var(--dx, 30px) * 0.5), 28px) rotate(calc(var(--r, 0deg) + 20deg)); }
-}
-@keyframes dcHop {
-  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)) scale(1, 1); }
-  10% { transform: translateY(0) rotate(var(--r, 0deg)) scale(1.14, 0.84); }
-  35% { transform: translateY(-30px) rotate(calc(var(--r, 0deg) - 14deg)) scale(0.94, 1.06); }
-  58% { transform: translateY(0) rotate(var(--r, 0deg)) scale(1.12, 0.88); }
-  70% { transform: translateY(0) rotate(var(--r, 0deg)) scale(1, 1); }
-}
-@keyframes dcRoll {
-  0% { transform: translateX(0) rotate(var(--r, 0deg)); }
-  50% { transform: translateX(var(--dx, 70px)) rotate(calc(var(--r, 0deg) + 180deg)); }
-  100% { transform: translateX(0) rotate(calc(var(--r, 0deg) + 360deg)); }
-}
+.pb-wander { --x: calc(var(--dx, 30px) * 1.1); --y: 26px; --tilt: 30deg; --sx: 8s; --sy: 5.7s; --sr: 9.4s; }
+.pb-hop { --x: 10px; --y: 22px; --tilt: 14deg; --sx: 6.9s; --sy: 3.6s; --sr: 5.3s; }
+.pb-roll { --x: calc(var(--dx, 70px) * 0.6); --y: 12px; --tilt: 90deg; --sx: 8.6s; --sy: 5.1s; --sr: 10.7s; }
+@keyframes pbSway { from { translate: calc(var(--x) * -1) 0; } to { translate: var(--x) 0; } }
+@keyframes pbFloat { from { transform: translateY(var(--y)); } to { transform: translateY(calc(var(--y) * -1)); } }
+@keyframes pbTilt { from { rotate: calc(var(--r, 0deg) - var(--tilt)); } to { rotate: calc(var(--r, 0deg) + var(--tilt)); } }
+@keyframes pbBreathe { from { scale: 1.05 0.95; } to { scale: 0.96 1.05; } }
 @media (prefers-reduced-motion: reduce) {
-  .pb-drift, .pb-wander, .pb-hop, .pb-roll { animation: none; }
+  .pb { animation: none; rotate: var(--r, 0deg); }
 }
 @media (max-width: 1100px) { .deco { display: none; } }
+@media (max-width: 1399px) { .deco--side { display: none; } }
 
 /* ---------- Forms ---------- */
 .fld {

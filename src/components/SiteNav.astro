@@ -1,29 +1,53 @@
 ---
 import LogoMark from './LogoMark.astro';
-import { mainNav } from '../data/site';
+import { mainNav, hasAddress, signInUrl } from '../data/site';
+import { useCaseHref } from '../data/useCases';
+import { getUseCases } from '../data/cms';
+import { useCaseIcon } from '../data/useCaseIcons';
 
 interface Props {
   /** 'hero' sits transparent on the porcelain hero; 'bar' is the white bar used on inner pages. */
   variant?: 'hero' | 'bar';
   current?: 'contact';
-  /** Let the bar stretch toward the page edges on very wide screens. */
-  wide?: boolean;
 }
-const { variant = 'bar', current, wide = false } = Astro.props;
+const { variant = 'bar', current } = Astro.props;
+const useCases = await getUseCases();
+const menuLinks = useCases.map((u) => ({ label: u.title, href: useCaseHref(u), icon: useCaseIcon(u.slug) }));
 ---
-<nav aria-label="Main" class:list={['nav', `nav--${variant}`, { 'nav--wide': wide }]}>
+<nav aria-label="Main" class:list={['nav', `nav--${variant}`]}>
   <div class="nav__inner wrap">
     <a href="/" aria-label="Datacairns home" class="nav__brand">
       <LogoMark size={variant === 'hero' ? 36 : 34} />
       <span class="nav__word">datacairns</span>
     </a>
     <div class="nav__links">
-      {mainNav.map((l) => <a href={l.href}>{l.label}</a>)}
+      {mainNav.map((l) => l.useCases ? (
+        <div class="dd" data-dropdown>
+          <button type="button" class="dd__btn" aria-expanded="false" aria-controls="use-cases-menu">
+            {l.label}
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,4 6,8 10,4"></polyline></svg>
+          </button>
+          <div id="use-cases-menu" class="dd__panel" hidden>
+            <div class="wrap">
+              <ul>
+                {menuLinks.map((m) => (
+                  <li><a href={m.href}>
+                    <span class="dd__icon"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={m.icon} /></span>
+                    {m.label}
+                  </a></li>
+                ))}
+              </ul>
+              <a href={l.href} class="dd__all">View all use cases →</a>
+            </div>
+          </div>
+        </div>
+      ) : <a href={l.href}>{l.label}</a>)}
     </div>
     <div class="nav__actions">
       <a href="/use-cases/" class="icon-btn nav__search" aria-label="Browse use cases">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
       </a>
+      {hasAddress(signInUrl) && <a href={signInUrl} class="nav__signin">Sign in</a>}
       <a href="/contact/" class="btn btn--mint nav__cta" aria-current={current === 'contact' ? 'page' : undefined}>Contact<span class="nav__cta-long">&nbsp;sales</span></a>
       <button type="button" class="icon-btn nav__menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu" data-menu-toggle>
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
@@ -31,7 +55,14 @@ const { variant = 'bar', current, wide = false } = Astro.props;
     </div>
   </div>
   <div id="mobile-menu" class="nav__mobile" hidden>
-    {mainNav.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true">→</span></a>)}
+    {mainNav.map((l) => l.useCases ? (
+      <details class="mdd">
+        <summary>{l.label}</summary>
+        {menuLinks.map((m) => <a href={m.href}>{m.label}</a>)}
+        <a href={l.href} class="mdd__all">View all use cases</a>
+      </details>
+    ) : <a href={l.href}>{l.label}<span aria-hidden="true">→</span></a>)}
+    {hasAddress(signInUrl) && <a href={signInUrl}>Sign in<span aria-hidden="true">→</span></a>}
     <a href="/contact/" class="btn btn--mint btn--lg">Contact sales</a>
   </div>
 </nav>
@@ -48,27 +79,49 @@ const { variant = 'bar', current, wide = false } = Astro.props;
     gap: 16px 32px;
   }
   .nav--hero .nav__inner { padding-top: 20px; padding-bottom: 20px; }
-  .nav--wide { padding-inline: clamp(24px, 3vw, 64px); }
-  .nav--wide .nav__inner { max-width: none; }
   .nav__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
   .nav__word { font-family: var(--font-logo); font-weight: 600; font-size: 25px; letter-spacing: -0.01em; }
   .nav--hero .nav__word { font-size: 26px; }
   .nav__links { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; font-weight: 500; flex: 1 1 auto; }
   .nav__links a { text-decoration: none; }
+  .dd__btn { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; }
+  .dd__btn:hover { color: var(--slate-2); }
+  .dd__btn svg { transition: transform 0.2s; }
+  .dd__btn[aria-expanded='true'] svg { transform: rotate(180deg); }
+  /* Keeps the menu open while the mouse travels from the button down to the panel. */
+  .dd__btn[aria-expanded='true']::after { content: ''; position: absolute; left: -12px; right: -12px; top: 100%; height: 36px; }
+  /* Full-width panel: it is placed against .nav, not the button. */
+  .dd__panel {
+    position: absolute; left: 0; right: 0; top: 100%; padding: 36px 24px 28px; max-height: calc(100vh - 100%); overflow-y: auto;
+    background: #fff; border-top: 1px solid var(--porcelain); box-shadow: 0 24px 40px rgba(7, 9, 8, 0.12);
+  }
+  .dd__panel ul { list-style: none; margin: 0 -10px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 16px; }
+  .dd__panel li a { display: flex; align-items: center; gap: 14px; padding: 9px 10px; border-radius: 10px; font-size: 15px; line-height: 1.3; color: var(--ink); }
+  .dd__panel li a:hover, .dd__panel li a:focus-visible { background: var(--mist); }
+  .dd__icon { flex: none; width: 36px; height: 36px; border-radius: 9px; background: var(--ink); color: var(--mint); display: flex; align-items: center; justify-content: center; }
+  .dd__all { display: block; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--porcelain); font-weight: 600; color: var(--teal); }
   .nav__actions { display: flex; align-items: center; gap: 12px; font-size: 14px; }
   .nav__cta { font-size: 13px; letter-spacing: 0.04em; padding: 12px 20px; }
+  .nav__signin {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1.5px solid var(--ink); border-radius: 999px;
+    font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background 0.2s, color 0.2s;
+  }
+  .nav__signin:hover { background: var(--ink); color: #fff; }
   .nav__menu-btn { display: none; }
   .nav__mobile { display: none; }
+  /* Keeps the bar on one row on small laptops. */
+  @media (max-width: 1023px) { .nav__search { display: none; } .nav__inner { flex-wrap: nowrap; gap: 20px; } .nav__signin { padding: 0 16px; } .nav__links { flex-wrap: nowrap; gap: 8px 18px; } .nav__links a { white-space: nowrap; } }
 
   /* Design D: phones get a sticky bar with logo, Contact and a menu button. */
   @media (max-width: 900px) {
     .nav { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--porcelain); }
     .nav--hero { background: var(--porcelain); border-bottom-color: #d5dadb; }
-    .nav, .nav--wide { padding-inline: 16px; }
+    .nav { padding-inline: 16px; }
     .nav__inner { flex-wrap: nowrap; padding: 12px 0; gap: 12px; }
     .nav__word { font-size: 22px !important; }
     .nav__links, .nav__search { display: none; }
     .nav__actions { margin-left: auto; gap: 8px; }
+    .nav__signin { display: none; }
     .nav__cta { padding: 10px 16px; font-size: 12px; }
     .nav__cta-long { display: none; }
     .nav__menu-btn { display: inline-flex; }
@@ -95,6 +148,18 @@ const { variant = 'bar', current, wide = false } = Astro.props;
       text-decoration: none;
     }
     .nav__mobile .btn { margin-top: 16px; }
+    .nav__mobile:not([hidden]) { max-height: calc(100dvh - 100%); overflow-y: auto; }
+    .mdd { border-bottom: 1px solid var(--porcelain); }
+    .mdd summary {
+      list-style: none; cursor: pointer; min-height: 56px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 17px; font-weight: 600;
+    }
+    .mdd summary::-webkit-details-marker { display: none; }
+    .mdd summary::after { content: '+'; font-size: 22px; font-weight: 400; }
+    .mdd[open] summary::after { content: '–'; }
+    .mdd[open] { padding-bottom: 10px; }
+    .nav__mobile .mdd a.mdd__all { color: var(--teal); font-weight: 600; }
+    .nav__mobile .mdd a:not(.btn) { min-height: 46px; padding-left: 16px; border-bottom: 0; font-size: 15px; font-weight: 500; }
   }
   @media (max-width: 330px) {
     .nav__cta { display: none; }
@@ -102,6 +167,43 @@ const { variant = 'bar', current, wide = false } = Astro.props;
 </style>
 
 <script>
+  // Desktop dropdown: opens on hover, or on click, tap and keyboard.
+  document.querySelectorAll<HTMLElement>('[data-dropdown]').forEach((dd) => {
+    const toggle = dd.querySelector('button')!;
+    const panel = dd.querySelector<HTMLElement>('.dd__panel')!;
+    let hovering = false;
+    let closing = 0;
+    const set = (open: boolean) => {
+      clearTimeout(closing);
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    dd.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      hovering = true;
+      set(true);
+    });
+    dd.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      hovering = false;
+      closing = window.setTimeout(() => set(false), 150);
+    });
+    // Hovering has already opened the menu, so a mouse click must not close it again.
+    toggle.addEventListener('click', (e) => set(hovering && e.detail > 0 ? true : panel.hidden));
+    dd.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (!hovering && next && !dd.contains(next)) set(false);
+    });
+    document.addEventListener('click', (e) => {
+      if (!dd.contains(e.target as Node)) set(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || panel.hidden) return;
+      if (dd.contains(document.activeElement)) toggle.focus();
+      set(false);
+    });
+  });
+
   const btn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const menu = document.getElementById('mobile-menu');
   if (btn && menu) {

@@ -1,12 +1,20 @@
 ---
 import LogoMark from './LogoMark.astro';
-import { contact, footerColumns } from '../data/site';
+import { contact, footerColumns, hasAddress, legalLinks, linkedInUrl } from '../data/site';
+import { useCaseHref } from '../data/useCases';
+import { getUseCases } from '../data/cms';
 
 interface Props {
   /** Extra top padding when the rounded CTA banner overlaps the footer. */
   overlap?: boolean;
 }
 const { overlap = false } = Astro.props;
+// The first few only; "All use cases" leads to the rest.
+const useCaseLinks = (await getUseCases()).slice(0, 6).map((u) => ({ label: u.sector, href: useCaseHref(u) }));
+// Links without an address are left out, and so is a column with nothing left in it.
+const columns = footerColumns
+  .map((col) => ({ h: col.h, links: [...(col.useCases ? useCaseLinks : []), ...col.links].filter((l) => hasAddress(l.href)) }))
+  .filter((col) => col.links.length > 0);
 ---
 <footer class:list={['footer', { 'footer--overlap': overlap }]}>
   <div class="wrap">
@@ -21,15 +29,14 @@ const { overlap = false } = Astro.props;
           <a href={contact.phoneHref}>{contact.phone}</a><br />
           <a href={`mailto:${contact.email}`}>{contact.email}</a>
         </address>
-        <div class="footer__social">
-          <a href="#" aria-label="Datacairns on LinkedIn">in</a>
-          <a href="#" aria-label="Datacairns on X">X</a>
-          <a href="#" aria-label="Datacairns on YouTube"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF"><polygon points="8,5 19,12 8,19"></polygon></svg></a>
-          <a href="#" aria-label="Datacairns on Instagram"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="5"></rect><circle cx="12" cy="12" r="3.5"></circle></svg></a>
-        </div>
+        {hasAddress(linkedInUrl) && (
+          <div class="footer__social">
+            <a href={linkedInUrl} target="_blank" rel="noopener" aria-label="Datacairns on LinkedIn">in</a>
+          </div>
+        )}
       </div>
 
-      {footerColumns.map((col) => (
+      {columns.map((col) => (
         <details class="footer__col" open data-footer-col>
           <summary>{col.h}</summary>
           <ul>
@@ -43,6 +50,7 @@ const { overlap = false } = Astro.props;
         <span class="footer__muted">Product news, guides and events, once a month.</span>
         <label>Business email<input type="email" name="email" autocomplete="email" required /></label>
         <input class="hp" type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p class="footer__consent">By subscribing, you agree to receive our newsletter. Read our <a href="/privacy-notice/">Privacy Notice</a>.</p>
         <button type="submit" class="btn btn--mint">Subscribe now</button>
         <p class="footer__status" role="status" aria-live="polite"></p>
       </form>
@@ -51,7 +59,10 @@ const { overlap = false } = Astro.props;
     <div class="footer__big" aria-hidden="true">datacairns</div>
     <div class="footer__legal">
       <span>© {new Date().getFullYear()} Datacairns. All rights reserved.</span>
-      <span>Privacy · Terms · Cookies</span>
+      <nav class="footer__legal-links" aria-label="Legal">
+        {legalLinks.map((l) => <a href={l.href}>{l.label}</a>)}
+        <button type="button" data-cookie-settings>Cookie settings</button>
+      </nav>
     </div>
   </div>
 </footer>
@@ -105,6 +116,12 @@ const { overlap = false } = Astro.props;
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
     font-size: 12px; color: var(--muted-on-dark);
   }
+
+  .footer__legal-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .footer__legal-links a, .footer__legal-links button { padding: 0; border: 0; background: none; font: inherit; color: var(--muted-on-dark); text-decoration: none; cursor: pointer; }
+  .footer__legal-links a:hover, .footer__legal-links button:hover { color: #fff; }
+  .footer__consent { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted-on-dark); }
+  .footer__consent a { color: var(--porcelain); }
 
   /* Design D: link groups fold into tap-to-open sections. */
   @media (max-width: 640px) {

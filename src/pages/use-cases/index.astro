@@ -62,6 +62,7 @@ const filters = ['All', ...useCases.map((u) => u.sector)];
           </article>
         ))}
         <p class="empty" data-empty hidden>No use cases match. Try another industry or search.</p>
+        <nav class="pager" aria-label="Use case pages" data-pager hidden></nav>
       </div>
     </section>
   </main>
@@ -91,7 +92,7 @@ const filters = ['All', ...useCases.map((u) => u.sector)];
   .search input { flex: 1; min-width: 0; height: 40px; border: none; outline: none; font: inherit; font-size: 14px; background: transparent; }
   .count { font-size: 13px; color: var(--slate-2); }
 
-  .list-sec { padding-bottom: 64px; }
+  .list-sec { padding-bottom: 64px; scroll-margin-top: 80px; }
   /* Zigzag: even rows offset-centered with the tile above the text, odd rows tile-left / text-right. */
   .item { border-bottom: 1.5px solid var(--porcelain); padding: 40px 0; display: grid; gap: 14px; grid-template-columns: minmax(0, 300px) minmax(0, 620px); }
   .item .tile, .item .item__text { grid-column: 2; }
@@ -115,6 +116,14 @@ const filters = ['All', ...useCases.map((u) => u.sector)];
   }
   .card-title:hover { color: var(--teal); }
   .item__d { margin: 0; max-width: 420px; font-size: 14px; line-height: 1.6; color: var(--slate); }
+  .pager { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-top: 48px; }
+  .pager :global(button) {
+    min-width: 44px; height: 44px; padding: 0 14px; border: 1.5px solid var(--line-2); border-radius: 999px; background: #fff;
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer;
+  }
+  .pager :global(button:hover:not(:disabled)) { border-color: var(--ink); }
+  .pager :global(button[aria-current]) { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .pager :global(button:disabled) { opacity: 0.4; cursor: default; }
   .empty { margin: 0; padding: 64px 0; text-align: center; font-size: 15px; color: var(--slate-2); }
 
   @media (max-width: 900px) {
@@ -139,27 +148,72 @@ const filters = ['All', ...useCases.map((u) => u.sector)];
   const search = document.querySelector<HTMLInputElement>('[data-search]')!;
   const count = document.querySelector<HTMLElement>('[data-count]')!;
   const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const pager = document.querySelector<HTMLElement>('[data-pager]')!;
+  const list = document.querySelector<HTMLElement>('.list-sec')!;
+  const PER_PAGE = 5;
   let filter = 'All';
+  // The page number lives in the address (?page=2) so Back, refresh and shared links keep the place.
+  let page = Number(new URLSearchParams(location.search).get('page')) || 1;
 
   const apply = () => {
     const q = search.value.trim().toLowerCase();
-    let n = 0;
-    items.forEach((el) => {
-      const show = (filter === 'All' || el.dataset.sector === filter) && (!q || el.dataset.text!.includes(q));
-      el.hidden = !show;
-      if (show) el.classList.toggle('is-odd', n++ % 2 === 1);
-    });
-    count.textContent = `${n} ${n === 1 ? 'use case' : 'use cases'}`;
-    empty.hidden = n > 0;
+    const matches = items.filter((el) => (filter === 'All' || el.dataset.sector === filter) && (!q || el.dataset.text!.includes(q)));
+    const pages = Math.max(1, Math.ceil(matches.length / PER_PAGE));
+    page = Math.min(Math.max(1, Math.floor(page)), pages);
+    const shown = matches.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+    items.forEach((el) => (el.hidden = !shown.includes(el)));
+    shown.forEach((el, k) => el.classList.toggle('is-odd', k % 2 === 1));
+    count.textContent = `${matches.length} ${matches.length === 1 ? 'use case' : 'use cases'}` + (pages > 1 ? ` · page ${page} of ${pages}` : '');
+    empty.hidden = matches.length > 0;
+
+    pager.hidden = pages < 2;
+    pager.replaceChildren(
+      pageButton('Previous', page - 1, page === 1),
+      ...Array.from({ length: pages }, (_, k) => pageButton(String(k + 1), k + 1, false)),
+      pageButton('Next', page + 1, page === pages),
+    );
   };
 
+  const pageButton = (label: string, target: number, disabled: boolean) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.disabled = disabled;
+    if (label === String(target)) {
+      b.setAttribute('aria-label', `Page ${target}`);
+      if (target === page) b.setAttribute('aria-current', 'page');
+    }
+    b.addEventListener('click', () => {
+      page = target;
+      const url = new URL(location.href);
+      if (page > 1) url.searchParams.set('page', String(page));
+      else url.searchParams.delete('page');
+      history.pushState(null, '', url);
+      apply();
+      pager.querySelector<HTMLButtonElement>('[aria-current]')?.focus({ preventScroll: true });
+      list.scrollIntoView();
+    });
+    return b;
+  };
+
+  const restart = () => {
+    page = 1;
+    const url = new URL(location.href);
+    url.searchParams.delete('page');
+    history.replaceState(null, '', url);
+    apply();
+  };
   buttons.forEach((b) =>
     b.addEventListener('click', () => {
       filter = b.dataset.filter!;
       buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      apply();
+      restart();
     }),
   );
-  search.addEventListener('input', apply);
+  search.addEventListener('input', restart);
+  window.addEventListener('popstate', () => {
+    page = Number(new URLSearchParams(location.search).get('page')) || 1;
+    apply();
+  });
   apply();
 </script>
