@@ -13,6 +13,7 @@ const useCases = await getUseCases();
 
 import assistantReady from '../assets/assistant-ready.png';
 import assistantAnswer from '../assets/assistant-answer.png';
+import dashboardSales from '../assets/dashboard-sales.png';
 import agentBuilder from '../assets/agent-builder.png';
 import sourcesImg from '../assets/sources-databases.png';
 import logoSharepoint from '../assets/logo-sharepoint.png';
@@ -54,7 +55,7 @@ const valueProps = [
 ];
 
 const capabilities = [
-  { t: 'Lakehouse storage', d: 'Open table formats for structured and unstructured data, one copy for every workload.' },
+  { t: 'Data warehouse storage', d: 'All your data organized in open table formats, with one copy for every workload.' },
   { t: 'Data engineering', d: 'Build reliable batch and streaming pipelines in the language of your choice.' },
   { t: 'Analytics', d: 'Serverless SQL and dashboards with AI-tuned performance.' },
   { t: 'AI & ML', d: 'Build, fine-tune and serve models and agents next to your data.' },
@@ -73,25 +74,21 @@ const integrations = [
 const ecosystem = [
   { t: 'Partner network', d: 'Technology and services partners who help you connect, migrate and build on Datacairns.', link: 'Become a partner', href: '/contact/', icon: 'people' },
   { t: 'Developer community', d: 'Docs, quickstarts and a place to ask questions and share what you build.', link: 'Visit the developer center', href: '#', icon: 'code' },
-  { t: 'Core concepts', d: 'Plain-language guides to lakehouses, data governance and AI on your data.', link: 'Explore the guides', href: '#', icon: 'doc' },
+  { t: 'Core concepts', d: 'Plain-language guides to data warehousing, data governance and AI on your data.', link: 'Explore the guides', href: '#', icon: 'doc' },
 ];
 ---
 <BaseLayout
-  title="Datacairns · One lakehouse for all your data and AI"
-  description="Store data in open formats, govern it in one place, and ask anything of it with built-in AI. Sovereign deployment in your cloud or in-country."
+  title="Enterprise Data Warehouse Platform | Datacairns"
+  description="Datacairns is an enterprise data warehouse that connects databases, Excel and files in one place for reporting and BI, hosted in your cloud or in-country."
 >
   <!-- 1. HERO -->
   <header class="hero">
     <Pebbles items={heroPebbles} />
     <SiteNav variant="hero" />
     <div class="hero__copy">
-      <h1 aria-label="Data and AI" class="hero__title">
-        <span>Data</span>
-        <span aria-hidden="true" class="hero__mark"><LogoMark size="56%" /></span>
-        <span class="accent">AI</span>
-      </h1>
-      <p class="hero__tag">One lakehouse for all your data and AI</p>
-      <p class="hero__lead lead">Store it in open formats, govern it in one place, and ask anything of it with built-in AI.</p>
+      <h1 class="h-display hero__title">The enterprise data warehouse <span class="accent">for all your data</span></h1>
+      <p class="hero__tag">Connect databases, Excel and files. Get reporting you can trust.</p>
+      <p class="hero__lead lead">Bring your data into one governed place, and ask anything of it with built-in AI.</p>
       <div class="hero__ctas stack-mobile">
         <a href="/contact/?topic=demo" class="btn btn--mint btn--lg">Book a demo</a>
         <a href="#assistant" class="btn btn--white btn--lg">Meet the AI assistant</a>
@@ -123,19 +120,23 @@ const ecosystem = [
       <div class="wrap split">
         <div class="split__text">
           <span class="eyebrow">What is Datacairns?</span>
-          <h2 class="h-display split__title">The data warehouse<br /><span class="accent">and lakehouse platform</span></h2>
-          <div class="split__ctas">
-            <a href="#how-it-works" class="btn btn--ink">Why Datacairns</a>
-            <a href="#architecture" class="link-arrow eyebrow-link">Explore the platform →</a>
-          </div>
-        </div>
-        <div class="split__body">
-          <p class="split__lead">Datacairns is a data warehouse and data lakehouse platform. It brings your organization's data together in one organized place, ready for reporting and decision-making.</p>
+          <h2 class="h-display split__title">An enterprise<br /><span class="accent">data warehouse platform</span></h2>
+          <p class="split__lead">Datacairns is an enterprise data warehouse platform. It brings data from any source into one organized place, ready for reporting, business intelligence and decision-making.</p>
           <div class="split__sources">
             <span class="split__label">Connects to any source</span>
             <ul class="split__chips">
               {sources.map((s) => <li>{s}</li>)}
             </ul>
+          </div>
+          <div class="split__ctas">
+            <a href="#how-it-works" class="btn btn--ink">Why Datacairns</a>
+            <a href="#architecture" class="link-arrow eyebrow-link">Explore the platform →</a>
+          </div>
+        </div>
+        <div class="split__shot">
+          <div class="window window--shadow">
+            <div class="window__bar"><span></span><span></span><span></span></div>
+            <Image src={dashboardSales} alt="A Datacairns sales dashboard with revenue, orders, average order, active customers, revenue by month and top countries" widths={[560, 900, 1200, 1831]} sizes="(max-width: 1100px) 100vw, 640px" />
           </div>
         </div>
       </div>
@@ -167,7 +168,7 @@ const ecosystem = [
           <h2 class="h-display ruled__title">How Datacairns works</h2>
           <span></span>
         </div>
-        <p class="how__lead lead">From raw sources to AI answers on one platform, with no copies between a lake, a warehouse and an ML stack.</p>
+        <p class="how__lead lead">From raw sources to trusted reports and AI answers, all in one enterprise data warehouse.</p>
         <div class="flow">
           <div class="flow__step">
             <span class="flow__k">01 · Sources</span>
@@ -182,8 +183,8 @@ const ecosystem = [
           </div>
           <div class="flow__arrow" aria-hidden="true"><span>→</span></div>
           <div class="flow__step flow__step--lake">
-            <span class="flow__k">03 · Datacairns lakehouse</span>
-            <span class="flow__d" style="color:inherit">Open table storage for structured and unstructured data, one copy for every workload</span>
+            <span class="flow__k">03 · Datacairns warehouse</span>
+            <span class="flow__d" style="color:inherit">All your data organized in open tables, with one copy for every workload</span>
           </div>
           <div class="flow__arrow flow__arrow--last" aria-hidden="true"><span>→</span></div>
           <div class="flow__outs">
@@ -357,14 +358,7 @@ const ecosystem = [
   /* Hero */
   .hero { background: var(--porcelain); position: relative; overflow: hidden; }
   .hero__copy { max-width: 1000px; margin: 0 auto; padding: 64px 24px 44px; text-align: center; position: relative; }
-  .hero__title {
-    margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 28px;
-    font-family: var(--font-display); font-weight: 900; font-size: clamp(56px, 8vw, 104px); line-height: 1; text-transform: uppercase;
-  }
-  .hero__mark {
-    width: clamp(56px, 6vw, 84px); height: clamp(56px, 6vw, 84px); border-radius: 50%; background: #fff;
-    display: flex; align-items: center; justify-content: center;
-  }
+  .hero__title { font-size: clamp(34px, 5.6vw, 68px); text-wrap: balance; }
   .hero__tag { margin: 20px 0 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 2.4vw, 30px); }
   .hero__lead { margin: 14px auto 0; max-width: 600px; }
   .hero__ctas { margin-top: 30px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
@@ -385,13 +379,14 @@ const ecosystem = [
 
   /* Platform split */
   .sec--platform { padding-top: 96px; padding-bottom: 64px; }
-  .split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px; }
+  .split { display: flex; flex-wrap: wrap; align-items: center; gap: 48px; }
   .split__text { flex: 1 1 420px; display: flex; flex-direction: column; gap: 18px; }
   .split__title { font-size: clamp(32px, 3.8vw, 50px); }
   .split__lead { margin: 0; font-size: 16px; line-height: 1.6; color: var(--slate); }
   .split__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
   .eyebrow-link { font-family: var(--font-display); font-weight: 800; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
-  .split__body { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+  .split__shot { flex: 1 1 520px; min-width: 0; }
+  .window--shadow { box-shadow: 0 12px 32px rgba(7, 9, 8, 0.14); }
   .split__sources { display: flex; flex-direction: column; gap: 10px; }
   .split__label { font-family: var(--font-display); font-weight: 800; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
   .split__chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -421,7 +416,7 @@ const ecosystem = [
   .flow__img { display: block; width: 100%; height: 72px; object-fit: contain; margin-top: auto; }
   .flow__arrow { display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--slate-2); }
   .flow__arrow span { display: block; line-height: 1; }
-  /* When the outputs no longer fit beside the lakehouse they drop to their own row, and the last arrow points down to them. */
+  /* When the outputs no longer fit beside the warehouse they drop to their own row, and the last arrow points down to them. */
   @media (max-width: 1180px) {
     .flow__arrow--last { flex: 0 0 100%; }
     .flow__arrow--last span { transform: rotate(90deg); }
@@ -528,7 +523,7 @@ const ecosystem = [
     .message { padding: 20px; }
     .message .btn { width: 100%; }
     .sec--platform { padding-top: 64px; }
-    .split__text, .split__body { flex-basis: 100%; }
+    .split__text, .split__shot { flex-basis: 100%; }
     .grid3, .arch__grid { grid-template-columns: 1fr 1fr; gap: 24px 16px; }
     .arch__grid { gap: 12px; }
     .cap { padding: 16px; min-height: 0; }
